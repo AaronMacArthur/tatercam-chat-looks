@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>TaterCam.ico</ApplicationIcon>
+    <AssemblyName>TaterCam Chat Looks</AssemblyName>
+    <RootNamespace>ChatLooks</RootNamespace>
+    <Version>0.2.2</Version>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26"/>
+    <Resource Include="TaterCam.ico"/>
+    <EmbeddedResource Include="Chat.js" />
+  </ItemGroup>
+</Project>

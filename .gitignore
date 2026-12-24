@@ -1,0 +1,27 @@
+# Build and editor output
+[Bb]in/
+[Oo]bj/
+publish/
+.vs/
+.idea/
+*.user
+*.suo
+*.log
+*.zip
+__pycache__/
+*.pyc
+
+# Machine-specific settings
+.env
+.env.*
+settings.bin*
+*.WebView2/
+
+# Test screenshots
+/pair.png
+/library.png
+/editor.png
+/channel.png
+/choices.png
+/first-look.png
+/Source/*.png

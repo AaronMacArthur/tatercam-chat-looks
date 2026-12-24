@@ -1,0 +1,190 @@
+<Window x:Class="ChatLooks.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TaterCam Chat Looks"
+ Width="680" Height="480" MinWidth="600" MinHeight="470" Icon="TaterCam.ico"
+ FontFamily="Segoe UI" FontSize="14" Background="#111316" Foreground="#F7F7F7"
+ WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+ <Window.Resources>
+  <SolidColorBrush x:Key="Muted" Color="#AFB5BE"/>
+  <SolidColorBrush x:Key="Accent" Color="#F6BE6A"/>
+  <Style TargetType="TextBlock">
+   <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style TargetType="Button">
+   <Setter Property="HorizontalContentAlignment" Value="Center"/>
+   <Setter Property="Background" Value="#2D323A"/><Setter Property="Foreground" Value="#F5F5F6"/>
+   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Padding" Value="15,8"/><Setter Property="VerticalAlignment" Value="Center"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}" BorderBrush="Transparent" BorderThickness="1" x:Name="Body">
+     <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Body" Property="BorderBrush" Value="#9FA5AC"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Body" Property="BorderBrush" Value="White"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Body" Property="Opacity" Value=".68"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Body" Property="Opacity" Value=".55"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="Background" Value="{StaticResource Accent}"/><Setter Property="Foreground" Value="#161718"/>
+  </Style>
+  <Style x:Key="Input" TargetType="Control">
+   <Setter Property="Height" Value="36"/><Setter Property="Background" Value="#101215"/><Setter Property="Foreground" Value="#F3F4F6"/>
+   <Setter Property="BorderBrush" Value="#40454D"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+   <Setter Property="Padding" Value="10,3"/><Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="Control"><Border x:Name="Box" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" CornerRadius="6">
+     <ScrollViewer x:Name="PART_ContentHost" Focusable="False"/></Border>
+     <ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger></ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style TargetType="TextBox" BasedOn="{StaticResource Input}"><Setter Property="CaretBrush" Value="White"/></Style>
+  <Style TargetType="PasswordBox" BasedOn="{StaticResource Input}"><Setter Property="CaretBrush" Value="White"/></Style>
+  <Style x:Key="Quiet" BasedOn="{StaticResource {x:Type Button}}" TargetType="Button">
+   <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{StaticResource Muted}"/>
+   <Setter Property="Padding" Value="9,6"/>
+  </Style>
+  <Style x:Key="Small" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+   <Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="FontSize" Value="13"/>
+  </Style>
+  <Style x:Key="Title" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+    <Setter Property="FontSize" Value="23"/><Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+ </Window.Resources>
+ <Grid Background="#111316">
+  <Grid Margin="25,22,25,16">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <DockPanel Margin="0,0,0,20">
+    <Button DockPanel.Dock="Right" x:Name="PairLink" Style="{StaticResource Quiet}" Click="ChangePair" Visibility="Collapsed" ToolTip="Change the TaterCam pairing code">
+     <StackPanel Orientation="Horizontal">
+      <Ellipse x:Name="CamDot" Width="8" Height="8" Fill="#929AA4" Margin="0,0,8,0"/>
+      <TextBlock x:Name="CamStatus" FontSize="13">TaterCam connected</TextBlock>
+      <TextBlock Margin="9,0,0,0" Foreground="#F7F7F7">Change</TextBlock>
+     </StackPanel>
+    </Button>
+    <TextBlock DockPanel.Dock="Right" x:Name="Step" Style="{StaticResource Small}">Step 1 of 2</TextBlock>
+    <StackPanel Orientation="Horizontal">
+     <Border CornerRadius="11" Background="#2C2925" BorderBrush="#524537" BorderThickness="1" Height="40" Width="40" Margin="0,0,12,0">
+      <Image Source="TaterCam.ico" Width="31" Height="31" RenderOptions.BitmapScalingMode="HighQuality"/>
+     </Border>
+     <TextBlock FontSize="21" FontWeight="SemiBold">Chat Looks</TextBlock>
+    </StackPanel>
+   </DockPanel>
+   <Grid Grid.Row="1">
+    <Grid x:Name="WebHost" IsHitTestVisible="False"/>
+    <StackPanel x:Name="PairView" VerticalAlignment="Center">
+     <TextBlock Style="{StaticResource Title}" x:Name="PairTitle">Connect TaterCam</TextBlock>
+     <TextBlock Margin="0,8,0,0" TextWrapping="Wrap">In TaterCam, open <Bold>Settings → Stream Deck &amp; API → Copy code</Bold>.</TextBlock>
+     <TextBlock Margin="0,6,0,20" Foreground="{StaticResource Muted}" TextWrapping="Wrap">In older versions, choose Stream Deck. No plugin required.</TextBlock>
+     <TextBlock FontWeight="SemiBold" Margin="0,0,0,7">Pairing code</TextBlock>
+     <DockPanel>
+      <Button DockPanel.Dock="Right" Click="PasteCode" Margin="10,0,0,0">Paste code</Button>
+      <PasswordBox AutomationProperties.Name="TaterCam pairing code" MaxLength="40" x:Name="Code" FontSize="17" ToolTip="Paste your TaterCam pairing code"/>
+     </DockPanel>
+     <DockPanel Margin="0,22,0,0">
+      <Button DockPanel.Dock="Right" IsDefault="True" x:Name="PairButton" Style="{StaticResource Primary}" Click="Pair">Connect TaterCam</Button>
+      <Button DockPanel.Dock="Right" Margin="0,0,9,0" x:Name="PairCancel" Click="Back" Style="{StaticResource Quiet}" Visibility="Collapsed">Cancel</Button>
+      <Button x:Name="Forget" Style="{StaticResource Quiet}" HorizontalAlignment="Left" Click="Unpair" Visibility="Collapsed">Disconnect</Button>
+     </DockPanel>
+    </StackPanel>
+    <ScrollViewer x:Name="ChannelView" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed">
+    <StackPanel VerticalAlignment="Center">
+     <TextBlock Style="{StaticResource Title}" x:Name="ChannelTitle">Choose a YouTube chat</TextBlock>
+     <TextBlock Margin="0,7,0,16" Foreground="{StaticResource Muted}" TextWrapping="Wrap">Paste the live video link for one chat, or enter an @handle to find a channel.</TextBlock>
+     <DockPanel>
+      <Button x:Name="FindButton" DockPanel.Dock="Right" Style="{StaticResource Primary}" Click="FindChannel" Margin="10,0,0,0">Find chat</Button>
+      <Grid>
+       <TextBox x:Name="ChannelInput" TextChanged="ChannelTyping" MaxLength="2048" AutomationProperties.Name="YouTube video link, channel link or handle"/>
+       <TextBlock x:Name="Placeholder" Foreground="#9DA4AE" Margin="12,0,0,0" IsHitTestVisible="False">YouTube link or @handle</TextBlock>
+      </Grid>
+     </DockPanel>
+     <Border x:Name="MatchPanel" Visibility="Collapsed" Padding="14" Background="#202329" CornerRadius="10" Margin="0,17,0,0">
+      <DockPanel>
+       <Button x:Name="UseButton" Click="UseChannel" DockPanel.Dock="Right" Style="{StaticResource Primary}" Margin="10,0,0,0">Use this channel</Button>
+       <Border DockPanel.Dock="Left" Background="#F33544" Height="20" Width="29" CornerRadius="6" Margin="0,0,12,0"><Path Fill="White" Data="M0,0 L0,10 L8,5 Z" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+       <StackPanel>
+        <TextBlock x:Name="MatchName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" FontSize="16"/>
+        <TextBlock x:Name="MatchHandle" TextTrimming="CharacterEllipsis" Style="{StaticResource Small}"/>
+       </StackPanel>
+      </DockPanel>
+     </Border>
+     <StackPanel x:Name="ChoicePanel" Margin="0,15,4,0" Visibility="Collapsed">
+      <TextBlock x:Name="ChoiceTitle" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,5"/>
+      <StackPanel x:Name="ChoiceList"/>
+     </StackPanel>
+     <Button x:Name="ChannelBack" Style="{StaticResource Quiet}" HorizontalAlignment="Left" Click="Back" Margin="-8,13,0,0">Back</Button>
+    </StackPanel>
+    </ScrollViewer>
+    <StackPanel x:Name="Editor" Visibility="Collapsed" VerticalAlignment="Center">
+     <TextBlock Style="{StaticResource Title}" TextTrimming="CharacterEllipsis" x:Name="EditTitle"/>
+     <TextBlock Margin="0,7,0,17" Foreground="{StaticResource Muted}">Use a short word. The exclamation mark is added for you.</TextBlock>
+     <DockPanel>
+      <Button DockPanel.Dock="Right" x:Name="SuggestButton" Click="Suggest" Margin="10,0,0,0">Use Look name</Button>
+      <Border DockPanel.Dock="Left" Width="38" CornerRadius="6" Background="#332A20" Margin="0,0,5,0"><TextBlock Text="!" FontWeight="Bold" FontSize="20" HorizontalAlignment="Center" Foreground="{StaticResource Accent}"/></Border>
+      <TextBox x:Name="CommandInput" MaxLength="40" TextChanged="CommandTyping" AutomationProperties.Name="Command word"/>
+     </DockPanel>
+     <Border Margin="0,14,0,20" CornerRadius="8" Background="#1F2227" Padding="15,12">
+      <TextBlock x:Name="Example" TextWrapping="Wrap"/>
+     </Border>
+     <DockPanel>
+      <Button DockPanel.Dock="Right" x:Name="SaveButton" Style="{StaticResource Primary}" Click="SaveCommand">Save command</Button>
+      <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Click="Back" Margin="0,0,9,0">Cancel</Button>
+      <Button x:Name="ApplyNow" Click="TryLook" HorizontalAlignment="Left" ToolTip="This will switch TaterCam immediately.">Apply Look now</Button>
+     </DockPanel>
+    </StackPanel>
+    <Grid x:Name="Library" Visibility="Collapsed">
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <Border CornerRadius="11" Padding="16,13" Background="#202329">
+      <DockPanel>
+       <Button DockPanel.Dock="Right" x:Name="ChangeButton" Click="ChangeChannel" Margin="9,0,0,0">Change chat</Button>
+       <Border DockPanel.Dock="Left" Background="#F33544" Height="20" Width="29" CornerRadius="6" Margin="0,0,13,0"><Path Fill="White" Data="M0,0 L0,10 L8,5 Z" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+       <StackPanel>
+        <DockPanel HorizontalAlignment="Left">
+         <Border x:Name="LiveBadge" DockPanel.Dock="Right" Margin="9,0,0,0" CornerRadius="4" Padding="7,2" Background="#353A41">
+          <TextBlock x:Name="StreamState" FontSize="11" FontWeight="Bold">Checking…</TextBlock>
+         </Border>
+         <TextBlock FontSize="16" x:Name="Channel" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+        </DockPanel>
+        <TextBlock x:Name="StreamInfo" TextTrimming="CharacterEllipsis" Style="{StaticResource Small}" Margin="0,3,0,0" Visibility="Collapsed"/>
+        <StackPanel Orientation="Horizontal" Margin="0,3,0,0"><Ellipse x:Name="ChatDot" Width="7" Height="7" Fill="#929AA4" Margin="0,0,7,0"/>
+         <TextBlock x:Name="ChatStatus" Style="{StaticResource Small}" TextTrimming="CharacterEllipsis">Checking commands…</TextBlock>
+        </StackPanel>
+       </StackPanel>
+      </DockPanel>
+     </Border>
+     <StackPanel Grid.Row="1" Margin="0,19,0,13">
+      <DockPanel>
+       <Button DockPanel.Dock="Right" x:Name="Copy" Click="CopyCommands" Padding="12,6">Copy commands</Button>
+       <TextBlock FontSize="20" FontWeight="SemiBold">Chat commands</TextBlock>
+      </DockPanel>
+      <TextBlock x:Name="Help" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,4,0,0"/>
+     </StackPanel>
+     <Border Grid.Row="2" CornerRadius="10" Background="#1B1E23" Padding="14,0">
+      <Grid>
+       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+       <Grid x:Name="RowLabels" Margin="0,12,0,9">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="156"/><ColumnDefinition Width="34"/><ColumnDefinition Width="*"/><ColumnDefinition Width="150"/></Grid.ColumnDefinitions>
+        <TextBlock Style="{StaticResource Small}">Viewer types</TextBlock>
+        <TextBlock Grid.Column="2" Style="{StaticResource Small}">TaterCam shows</TextBlock>
+        <TextBlock Grid.Column="3" Style="{StaticResource Small}" HorizontalAlignment="Right" Margin="0,0,9,0" x:Name="CountLabel"/>
+       </Grid>
+       <ScrollViewer Grid.Row="1" x:Name="ListScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel x:Name="Rows"/></ScrollViewer>
+       <TextBlock Grid.RowSpan="2" x:Name="Empty" Foreground="{StaticResource Muted}" TextAlignment="Center" TextWrapping="Wrap"/>
+      </Grid>
+     </Border>
+     <DockPanel Grid.Row="3" Margin="0,17,0,0">
+      <Button DockPanel.Dock="Right" x:Name="Listen" MinWidth="142" Style="{StaticResource Primary}" Click="Toggle" Padding="18,10">Start listening</Button>
+      <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Margin="0,0,10,0" Click="Reload">Refresh Looks</Button>
+      <StackPanel Orientation="Horizontal"><TextBlock Foreground="{StaticResource Muted}">Cooldown</TextBlock>
+       <Button Margin="9,0,0,0" x:Name="Delay" Click="NextDelay" Padding="12,5" ToolTip="Minimum time between Look changes"/>
+      </StackPanel>
+     </DockPanel>
+    </Grid>
+   </Grid>
+   <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="#30343B" Margin="0,17,0,0" Padding="0,12,0,0">
+    <TextBlock x:Name="Note" Foreground="{StaticResource Muted}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" FontSize="13">You only need to pair once.</TextBlock>
+   </Border>
+  </Grid>
+ </Grid>
+</Window>

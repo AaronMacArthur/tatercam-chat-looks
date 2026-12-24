@@ -1,0 +1,421 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TaterCam Local API",
+    "version": "1.0.0",
+    "description": "Saved Look controls for native clients on the same PC as a TaterCam build with Local API v1. Omit Origin entirely. Disable redirects and proxies. This API does not start capture or output."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:5179/api/v1",
+      "description": "TaterCam desktop on IPv4 loopback"
+    }
+  ],
+  "security": [
+    {
+      "PairingCode": []
+    }
+  ],
+  "paths": {
+    "/looks": {
+      "get": {
+        "operationId": "listLooks",
+        "summary": "List saved Looks",
+        "description": "Requires pairing only. An empty list is valid. Store the returned IDs for future commands.",
+        "responses": {
+          "200": {
+            "description": "Current saved Looks and active selection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookList"
+                },
+                "example": {
+                  "ok": true,
+                  "connected": true,
+                  "looks": [
+                    {
+                      "id": "look-one",
+                      "name": "Night Shift"
+                    }
+                  ],
+                  "activeLookId": null
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "429": {
+            "$ref": "#/components/responses/Locked"
+          }
+        }
+      }
+    },
+    "/looks/apply": {
+      "post": {
+        "operationId": "applyLook",
+        "summary": "Apply a saved Look by ID",
+        "description": "Requires pairing and current TaterCam access. Changes the complete setup. Private preview remains private. Only one command may run across all clients. Allow at least 65 seconds for this request and never automatically replay a timed-out command.",
+        "requestBody": {
+          "required": true,
+          "description": "Exactly one lookId field, without duplicates. The UTF-8 body may be at most 16 KiB.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyLook"
+              },
+              "example": {
+                "lookId": "look-one"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "TaterCam acknowledged the Look change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Applied"
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
+          "409": {
+            "$ref": "#/components/responses/Busy"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/JsonRequired"
+          },
+          "422": {
+            "$ref": "#/components/responses/NotApplied"
+          },
+          "429": {
+            "$ref": "#/components/responses/Locked"
+          },
+          "503": {
+            "$ref": "#/components/responses/NotReady"
+          },
+          "504": {
+            "$ref": "#/components/responses/Timeout"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "PairingCode": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-TaterCam-Key",
+        "description": "Copy the local code in Settings → Stream Deck & API. Rotation affects all clients."
+      }
+    },
+    "schemas": {
+      "LookId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "\\S",
+        "description": "Opaque ID returned by listLooks."
+      },
+      "Look": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/LookId"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          }
+        }
+      },
+      "LookList": {
+        "type": "object",
+        "required": [
+          "ok",
+          "connected",
+          "looks",
+          "activeLookId"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          },
+          "connected": {
+            "type": "boolean",
+            "const": true
+          },
+          "looks": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/Look"
+            }
+          },
+          "activeLookId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LookId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The active saved Look ID or null when none is selected."
+          }
+        }
+      },
+      "ApplyLook": {
+        "type": "object",
+        "required": [
+          "lookId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "lookId": {
+            "$ref": "#/components/schemas/LookId"
+          }
+        }
+      },
+      "Applied": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "ok",
+          "error"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": false
+          },
+          "error": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Invalid request, malformed JSON or unknown Look ID. Refresh the library for unknown_look.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "ok": false,
+              "error": "unknown_look"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Missing or invalid pairing code. Stop and check the current code.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "ok": false,
+              "error": "pairing_required"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Every Origin header is refused, including null. Applying a Look also requires TaterCam access.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "ok": false,
+              "error": "origin_not_allowed"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "The API route is unknown.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "ok": false,
+              "error": "not_found"
+            }
+          }
+        }
+      },
+      "MethodNotAllowed": {
+        "description": "Use the method declared for this path.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "ok": false,
+              "error": "method_not_allowed"
+            }
+          }
+        }
+      },
+      "Busy": {
+        "description": "A Look change is in progress. Drop this command.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "ok": false,
+              "error": "busy"
+            }
+          }
+        }
+      },
+      "TooLarge": {
+        "description": "The JSON body exceeds 16 KiB.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "ok": false,
+              "error": "request_too_large"
+            }
+          }
+        }
+      },
+      "JsonRequired": {
+        "description": "Send Content-Type application/json.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "ok": false,
+              "error": "json_required"
+            }
+          }
+        }
+      },
+      "NotApplied": {
+        "description": "TaterCam could not apply this Look. Check the saved setup.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "ok": false,
+              "error": "apply_failed"
+            }
+          }
+        }
+      },
+      "Locked": {
+        "description": "Pairing temporarily locked. Pause all attempts and verify the current code.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "ok": false,
+              "error": "pairing_locked"
+            }
+          }
+        }
+      },
+      "NotReady": {
+        "description": "The desktop app is unavailable or still starting.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "ok": false,
+              "error": "app_not_ready"
+            }
+          }
+        }
+      },
+      "Timeout": {
+        "description": "The app did not acknowledge the change within 60 seconds. Check the active Look. Never retry automatically.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "ok": false,
+              "error": "command_timeout"
+            }
+          }
+        }
+      }
+    }
+  }
+}
