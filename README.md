@@ -2,6 +2,8 @@
 
 Let viewers switch your saved [TaterCam](https://tatercam.com/) Looks with YouTube chat commands like `!pilot`. This Windows companion also shows how to build your own TaterCam integration.
 
+**TaterCam is required and distributed separately.** This repository contains only the Chat Looks companion and the [developer kit](examples/README.md).
+
 **[Download Chat Looks 0.2.2 for Windows x64](https://github.com/AaronMacArthur/tatercam-chat-looks/releases/download/v0.2.2/TaterCam-Chat-Looks-0.2.2-win-x64.zip)** · [Release notes and checksum](https://github.com/AaronMacArthur/tatercam-chat-looks/releases/tag/v0.2.2)
 
 This is an **unsigned test build**. Extract the ZIP and open `TaterCam Chat Looks.exe`. It includes .NET and requires the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). You need TaterCam running on the same PC and a public YouTube live chat. No YouTube sign-in or Stream Deck hardware is needed.
@@ -43,7 +45,7 @@ When you choose a specific video, Chat Looks stays on that video. If it ends, us
 - Check the Look is selected, wait out the cooldown and send a fresh command. If necessary, click **Refresh**. When TaterCam’s code changes, pair again.
 - Use **Change → Disconnect** to remove the connection and assignments. Chat Looks saves settings with Windows user protection in `%LOCALAPPDATA%\TaterCam Chat Looks`. It keeps no chat log and posts nothing.
 
-## Build your own integration
+## Developer kit
 
 - [Python](examples/looks.py) and [Node.js](examples/looks.mjs) show how to list and apply Looks. Start with the [pairing guide](examples/README.md) and [OpenAPI definition](examples/openapi.json). These examples require **Local API v1**, which is in preview.
 - [TaterClient.cs](Source/TaterClient.cs) shows how Chat Looks also works with the older paired Stream Deck connection in TaterCam 1.3.79. It detects compatibility when reading the list and never retries a switch on another endpoint.
@@ -66,4 +68,8 @@ To make a self-contained Windows build, run
 dotnet publish .\Source\ChatLooks.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish
 ```
 
-The downloadable ZIP includes third-party notices in `Licenses`. This repository contains the companion and integration examples. TaterCam is distributed separately.
+The downloadable ZIP includes third-party notices in `Licenses`.
+
+## Contributing
+
+Keep submissions limited to the companion, its documentation and examples. Never include TaterCam desktop source, application files, installers, update packages or pairing codes.

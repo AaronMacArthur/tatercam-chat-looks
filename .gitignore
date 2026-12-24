@@ -25,3 +25,26 @@ settings.bin*
 /choices.png
 /first-look.png
 /Source/*.png
+
+# Keep desktop application files and release artifacts out of this example
+*.exe
+*.dll
+*.node
+*.asar
+*.asar.unpacked/
+*.blockmap
+*.msi
+*.msix
+*.7z
+*.pfx
+*.pem
+*.key
+/dist/
+/build/
+/electron/
+/backend/
+/native/
+/release/
+/node_modules/
+latest.yml
+release.json
